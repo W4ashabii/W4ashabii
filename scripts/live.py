@@ -12,7 +12,7 @@ from pathlib import Path
 
 USER = "W4ashabii"
 OUT = Path(__file__).resolve().parent.parent / "assets"
-BG, LINE, INK, DIM, BLUE, RED, GOLD, GREEN = "#f7ead0", "#c08a3a", "#3a1d14", "#74492c", "#2d5f8b", "#b3202a", "#a5660c", "#3f6f35"
+BG, LINE, INK, DIM, BLUE, RED, GOLD, GREEN = "#20120c", "#8f5f26", "#f8e9cb", "#cba87e", "#82b6dd", "#f06a58", "#f2b440", "#93c56e"
 FONT = "'Noto Serif',Georgia,'Times New Roman','DejaVu Serif',serif"
 CSS = """*{animation-delay:calc(var(--d,0s) - var(--t,0s))!important}text{font-family:%s}
 @keyframes in{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}.in{animation:in .5s ease-out both}
@@ -50,8 +50,8 @@ def skyline():
     for d in days:
         run = run + 1 if d["contributionCount"] else 0
         best = max(best, run)
-    # colours: marigold to brick, darker means more; (top, left, right) faces
-    shades = [("#ecd9b0", "#dcc391", "#d0b47f"), ("#f3c661", "#d9a63f", "#c3912f"), ("#e8983a", "#c97a24", "#ae661a"), ("#d2602c", "#ad4a1e", "#933c17"), ("#b3202a", "#8d1620", "#740f18")]
+    # colours: brick to marigold, brighter means more; (top, left, right) faces
+    shades = [("#3b2516", "#2f1c11", "#28170d"), ("#86331f", "#6a271a", "#571f14"), ("#c04a2a", "#9a3920", "#802e19"), ("#ea8a32", "#c16b22", "#a0561a"), ("#ffd76e", "#dfa433", "#b88222")]
     A, B, C, D = 19.0, 2.9, 10.5, 7.4  # a week goes right and down, a day goes left and down
     b = []
     for wi, w in enumerate(cal["weeks"]):
@@ -84,7 +84,7 @@ def log():
         seen[repo["name"]] = seen.get(repo["name"], 0) + 1
         rows.append((i["sha"][:7], repo["name"], msg if len(msg) < 73 else msg[:71].rstrip() + "…", i["commit"]["committer"]["date"][:10]))
     rows = rows[:9]
-    b = [f'<path d="M1 44H1199" stroke="{LINE}"/>'] + [f'<circle cx="{x}" cy="23" r="7" fill="{c}"/><circle cx="{x}" cy="23" r="3" fill="{BG}"/>' for x, c in ((28, RED), (50, "#e8981c"), (72, GREEN))]
+    b = [f'<path d="M1 44H1199" stroke="{LINE}"/>'] + [f'<circle cx="{x}" cy="23" r="7" fill="{c}"/><circle cx="{x}" cy="23" r="3" fill="{BG}"/>' for x, c in ((28, RED), (50, GOLD), (72, GREEN))]
     b.append(text(600, 28, "recent public commits, up to 3 per project", 13, DIM, extra='text-anchor="middle"'))
     b.append(text(32, 80, "$", 16, GREEN, True) + text(52, 80, "git log --author=W4ashabii", 16))
     for n, (sha, repo, msg, day) in enumerate(rows):

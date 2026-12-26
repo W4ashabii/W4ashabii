@@ -21,8 +21,8 @@ FONTS = {
     "mono": "/usr/share/fonts/noto/NotoSerif-Medium.ttf",
     "bold": "/usr/share/fonts/noto/NotoSerif-Bold.ttf",
 }
-BG, PANEL, LINE, INK, DIM = "#f7ead0", "#efdab0", "#c08a3a", "#3a1d14", "#74492c"
-BLUE, RED, GOLD, GREEN, BRICK = "#2d5f8b", "#b3202a", "#a5660c", "#3f6f35", "#94401f"
+BG, PANEL, LINE, INK, DIM = "#20120c", "#301b11", "#8f5f26", "#f8e9cb", "#cba87e"
+BLUE, RED, GOLD, GREEN, BRICK = "#82b6dd", "#f06a58", "#f2b440", "#93c56e", "#e88d58"
 _cache = {}
 
 
@@ -98,12 +98,12 @@ def cards():
     card("vlm-eval.svg", "himalaya-vlm-eval", ["One harness to score any vision model,", "with Nepali documents first. Python."], GOLD, art,
          "@keyframes b{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(.95)}}.b{transform-box:fill-box;transform-origin:50% 100%;animation:b 3s ease-in-out infinite}", "himalaya-vlm-eval: a harness and leaderboard API for vision models, Nepali documents first. The moving bars are decoration, not results.")
     # QwenDB: memory pages being touched
-    art = "".join(f'<rect x="{30 + (i % 20) * 13}" y="{32 + i // 20 * 32}" width="10" height="26" rx="2" fill="#d9bd85"/><rect class="pg" style="--d:-{r.random()*6:.2f}s" x="{30 + (i % 20) * 13}" y="{32 + i // 20 * 32}" width="10" height="26" rx="2" fill="{BRICK}"/>' for i in range(60))
-    art += put("mono", "SELECT dept,", 316, 56, 15, INK) + put("mono", "  count(*)", 316, 80, 15, INK) + put("mono", "FROM emp", 316, 104, 15, INK) + f'<rect class="blink" x="392" y="91" width="9" height="17" fill="{BRICK}"/>'
+    art = "".join(f'<rect x="{30 + (i % 20) * 13}" y="{38 + i // 20 * 32}" width="10" height="26" rx="2" fill="#4b2e1c"/><rect class="pg" style="--d:-{r.random()*6:.2f}s" x="{30 + (i % 20) * 13}" y="{38 + i // 20 * 32}" width="10" height="26" rx="2" fill="{BRICK}"/>' for i in range(60))
+    art += put("mono", "SELECT dept,", 316, 56, 15, INK) + put("mono", "  count(*)", 316, 80, 15, INK) + put("mono", "FROM emp", 316, 104, 15, INK) + f'<rect class="blink" x="{320 + shape("mono", "FROM emp", 15)[1]:.0f}" y="91" width="9" height="17" fill="{BRICK}"/>'
     card("qwendb.svg", "QwenDB", ["A SQL database in C that runs on a CPU", "built into a language model's weights."], BRICK, art,
          "@keyframes pg{0%,70%,100%{opacity:0}78%{opacity:1}}.pg{animation:pg 6s infinite}")
     # speech: a waveform
-    art = "".join(f'<rect class="w" style="--d:-{abs(math.sin(i * .55)) * 1.4 + i * .03:.2f}s" x="{30 + i * 9}" y="{79 - (h := 14 + 40 * abs(math.sin(i * .37) * math.cos(i * .11))):.0f}" width="5" height="{2*h:.0f}" rx="2.5" fill="{RED}"/>' for i in range(34))
+    art = "".join(f'<rect class="w" style="--d:-{abs(math.sin(i * .55)) * 1.4 + i * .03:.2f}s" x="{30 + i * 9}" y="{85 - (h := 12 + 38 * abs(math.sin(i * .37) * math.cos(i * .11))):.0f}" width="5" height="{2*h:.0f}" rx="2.5" fill="{RED}"/>' for i in range(34))
     art += put("mono", "word error rate", 352, 48, 13, DIM) + put("bold", "0.458", 352, 84, 30, INK) + put("mono", "Whisper turbo,", 352, 108, 13, DIM) + put("mono", "zero-shot: 0.920", 352, 126, 13, DIM)
     card("speech.svg", "Nepali speech to text", ["Which parts of a speech model must be", "trained for Nepali? The encoder, too."], RED, art,
          "@keyframes w{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}.w{transform-box:fill-box;transform-origin:50% 50%;animation:w 1.5s ease-in-out infinite}", "Nepali speech to text: fine-tuning all of Cohere Transcribe 2 Nano gives a word error rate of 0.458 on FLEURS Nepali, against 0.920 for Whisper large-v3-turbo without tuning.")
@@ -117,7 +117,7 @@ def cards():
     card("morphology.svg", "Nepali word splitter", ["ByT5-small, tuned to split Nepali words", "into their smallest meaningful parts."], GREEN, art,
          "@keyframes l{0%,20%,95%,100%{transform:none}35%,80%{transform:translateX(-26px)}}@keyframes rr{0%,20%,95%,100%{transform:none}35%,80%{transform:translateX(26px)}}@keyframes pl{0%,28%,88%,100%{opacity:0}38%,80%{opacity:1}}.l{animation:l 5s ease-in-out infinite}.rr{animation:rr 5s ease-in-out infinite}.pl{animation:pl 5s infinite}")
     # crops: a leaf being looked at
-    leaf = '<path d="M150 128C70 110 78 40 210 30C232 92 208 134 150 128Z" fill="#2f9e5b"/><path d="M96 126Q150 104 206 34M136 106l-24-22M160 88l-18-28M132 109l40 6M160 88l42 4" stroke="#bff3d2" stroke-width="2.4" fill="none"/>'
+    leaf = '<path d="M150 128C70 110 78 40 210 30C232 92 208 134 150 128Z" fill="#4f8a45"/><path d="M96 126Q150 104 206 34M136 106l-24-22M160 88l-18-28M132 109l40 6M160 88l42 4" stroke="#bff3d2" stroke-width="2.4" fill="none"/>'
     spots = "".join(f'<circle cx="{x}" cy="{y}" r="{q}" fill="#5e2f12"/>' for x, y, q in ((172, 66, 7), (186, 82, 5), (165, 82, 4)))
     art = leaf + spots + f'<rect class="fd" x="150" y="48" width="52" height="50" rx="5" fill="none" stroke="{GOLD}" stroke-width="3"/>' + put("mono", "What crop is this, and", 262, 62, 15, INK) + put("mono", "is it sick?", 262, 84, 15, INK) + f'<g class="pulse">' + put("mono", "looking", 262, 114, 15, GOLD) + "</g>"
     card("crops.svg", "Crop disease VLM", ["SmolVLM-256M, tuned on photos of Nepali", "crops. Small enough for modest hardware."], GOLD, art,
