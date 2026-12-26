@@ -18,11 +18,11 @@ OUT = Path(__file__).resolve().parent.parent / "assets"
 FONTS = {
     "ne": "/usr/share/fonts/noto/NotoSansDevanagari-Medium.ttf",
     "neb": "/usr/share/fonts/noto/NotoSansDevanagari-Bold.ttf",
-    "mono": "/usr/share/fonts/TTF/JetBrainsMonoNerdFontMono-Medium.ttf",
-    "bold": "/usr/share/fonts/TTF/JetBrainsMonoNerdFontMono-ExtraBold.ttf",
+    "mono": "/usr/share/fonts/noto/NotoSerif-Medium.ttf",
+    "bold": "/usr/share/fonts/noto/NotoSerif-Bold.ttf",
 }
-BG, PANEL, LINE, INK, DIM = "#070d1c", "#0c1630", "#22365f", "#eaf2ff", "#8ea6cf"
-CYAN, PINK, GOLD, GREEN, VIOLET = "#3fe0e8", "#ff5fa2", "#ffc857", "#5ee59a", "#9b7bff"
+BG, PANEL, LINE, INK, DIM = "#f7ead0", "#efdab0", "#c08a3a", "#3a1d14", "#74492c"
+BLUE, RED, GOLD, GREEN, BRICK = "#2d5f8b", "#b3202a", "#a5660c", "#3f6f35", "#94401f"
 _cache = {}
 
 
@@ -74,37 +74,38 @@ def svg(name, w, h, title, css, body, defs=""):
 
 def card(name, title, lines, color, art, css="", alt=""):
     W, H = 580, 250
-    b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="{BG}" stroke="{LINE}"/>',
+    cloth = "".join(f'<path d="M{x} 6l7 7-7 7-7-7z" fill="{(RED, GREEN, GOLD)[i % 3]}"/><path d="M{x} 10l3 3-3 3-3-3z" fill="{BG}"/>' for i, x in enumerate(range(24, W - 14, 14)))
+    b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="{BG}" stroke="{LINE}" stroke-width="1.6"/>', cloth,
          f'<rect class="run" x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="none" stroke="{color}" stroke-width="2" pathLength="100" stroke-dasharray="14 86"/>',
-         f'<clipPath id="a"><rect x="16" y="16" width="{W-32}" height="126" rx="9"/></clipPath><rect x="16" y="16" width="{W-32}" height="126" rx="9" fill="{PANEL}"/><g clip-path="url(#a)">{art}</g>',
-         put("bold", title, 24, 180, 22, color)]
-    b += [put("mono", l, 24, 206 + i * 21, 14, DIM) for i, l in enumerate(lines)]
+         f'<clipPath id="a"><rect x="16" y="26" width="{W-32}" height="118" rx="6"/></clipPath><rect x="16" y="26" width="{W-32}" height="118" rx="6" fill="{PANEL}" stroke="{LINE}" stroke-opacity=".6"/><g clip-path="url(#a)">{art}</g>',
+         put("bold", title, 24, 179, 23, color)]
+    b += [put("mono", l, 24, 206 + i * 21, 15.5, DIM) for i, l in enumerate(lines)]
     svg(name, W, H, alt or f"{title}: {' '.join(lines)}", "@keyframes run{to{stroke-dashoffset:-100}}.run{animation:run 7s linear infinite}" + css, "".join(b))
 
 
 def cards():
     # HAL: a claim, the search for its quote, the tick
-    art = put("mono", "$ hal study \"does coffee hurt sleep?\"", 36, 48, 15, INK)
-    for i, (t, c, m) in enumerate((("quote found in source", GREEN, "M0 -5l4 5l8-10"), ("quote found in source", GREEN, "M0 -5l4 5l8-10"), ("no quote, claim dropped", PINK, "M0 -9l9 9M9 -9l-9 9"))):
-        y = 76 + i * 25
+    art = put("mono", "$ hal study \"does coffee hurt sleep?\"", 36, 53, 16, INK)
+    for i, (t, c, m) in enumerate((("quote found in source", GREEN, "M0 -5l4 5l8-10"), ("quote found in source", GREEN, "M0 -5l4 5l8-10"), ("no quote, claim dropped", RED, "M0 -9l9 9M9 -9l-9 9"))):
+        y = 80 + i * 25
         art += f'<g class="lp" style="--d:{.4 + i * .8}s"><path transform="translate(38 {y})" d="{m}" fill="none" stroke="{c}" stroke-width="2.6"/>' + put("mono", t, 60, y, 15, c) + "</g>"
-    card("hal.svg", "HAL", ["A research agent that runs on your own", "machine and checks its sources. Rust."], CYAN, art,
+    card("hal.svg", "HAL", ["A research agent that runs on your own", "machine and checks its sources. Rust."], BLUE, art,
          "@keyframes lp{0%{opacity:0;transform:translateX(-14px)}6%,85%{opacity:1;transform:none}95%,100%{opacity:0}}.lp{animation:lp 7s infinite both}")
     # vlm-eval: bars trading places (no scores are shown: it is a picture, not a result)
     r, art = random.Random(4), ""
     for i in range(16):
-        art += f'<rect class="b" style="--d:-{r.random()*4:.2f}s;animation-duration:{2.6+r.random()*2:.1f}s" x="{34 + i * 32}" y="30" width="20" height="112" rx="4" fill="{[GOLD, PINK, VIOLET, CYAN][i % 4]}"/>'
+        art += f'<rect class="b" style="--d:-{r.random()*4:.2f}s;animation-duration:{2.6+r.random()*2:.1f}s" x="{34 + i * 32}" y="30" width="20" height="112" rx="4" fill="{[GOLD, RED, BRICK, BLUE][i % 4]}"/>'
     card("vlm-eval.svg", "himalaya-vlm-eval", ["One harness to score any vision model,", "with Nepali documents first. Python."], GOLD, art,
          "@keyframes b{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(.95)}}.b{transform-box:fill-box;transform-origin:50% 100%;animation:b 3s ease-in-out infinite}", "himalaya-vlm-eval: a harness and leaderboard API for vision models, Nepali documents first. The moving bars are decoration, not results.")
     # QwenDB: memory pages being touched
-    art = "".join(f'<rect x="{30 + (i % 20) * 13}" y="{32 + i // 20 * 32}" width="10" height="26" rx="2" fill="#1a2b55"/><rect class="pg" style="--d:-{r.random()*6:.2f}s" x="{30 + (i % 20) * 13}" y="{32 + i // 20 * 32}" width="10" height="26" rx="2" fill="{VIOLET}"/>' for i in range(60))
-    art += put("mono", "SELECT dept,", 316, 56, 15, INK) + put("mono", "  count(*)", 316, 80, 15, INK) + put("mono", "FROM emp", 316, 104, 15, INK) + f'<rect class="blink" x="392" y="91" width="9" height="17" fill="{VIOLET}"/>'
-    card("qwendb.svg", "QwenDB", ["A SQL database in C that runs on a CPU", "built into a language model's weights."], VIOLET, art,
+    art = "".join(f'<rect x="{30 + (i % 20) * 13}" y="{32 + i // 20 * 32}" width="10" height="26" rx="2" fill="#d9bd85"/><rect class="pg" style="--d:-{r.random()*6:.2f}s" x="{30 + (i % 20) * 13}" y="{32 + i // 20 * 32}" width="10" height="26" rx="2" fill="{BRICK}"/>' for i in range(60))
+    art += put("mono", "SELECT dept,", 316, 56, 15, INK) + put("mono", "  count(*)", 316, 80, 15, INK) + put("mono", "FROM emp", 316, 104, 15, INK) + f'<rect class="blink" x="392" y="91" width="9" height="17" fill="{BRICK}"/>'
+    card("qwendb.svg", "QwenDB", ["A SQL database in C that runs on a CPU", "built into a language model's weights."], BRICK, art,
          "@keyframes pg{0%,70%,100%{opacity:0}78%{opacity:1}}.pg{animation:pg 6s infinite}")
     # speech: a waveform
-    art = "".join(f'<rect class="w" style="--d:-{abs(math.sin(i * .55)) * 1.4 + i * .03:.2f}s" x="{30 + i * 9}" y="{79 - (h := 14 + 40 * abs(math.sin(i * .37) * math.cos(i * .11))):.0f}" width="5" height="{2*h:.0f}" rx="2.5" fill="{PINK}"/>' for i in range(34))
+    art = "".join(f'<rect class="w" style="--d:-{abs(math.sin(i * .55)) * 1.4 + i * .03:.2f}s" x="{30 + i * 9}" y="{79 - (h := 14 + 40 * abs(math.sin(i * .37) * math.cos(i * .11))):.0f}" width="5" height="{2*h:.0f}" rx="2.5" fill="{RED}"/>' for i in range(34))
     art += put("mono", "word error rate", 352, 48, 13, DIM) + put("bold", "0.458", 352, 84, 30, INK) + put("mono", "Whisper turbo,", 352, 108, 13, DIM) + put("mono", "zero-shot: 0.920", 352, 126, 13, DIM)
-    card("speech.svg", "Nepali speech to text", ["Which parts of a speech model must be", "trained for Nepali? The encoder, too."], PINK, art,
+    card("speech.svg", "Nepali speech to text", ["Which parts of a speech model must be", "trained for Nepali? The encoder, too."], RED, art,
          "@keyframes w{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}.w{transform-box:fill-box;transform-origin:50% 50%;animation:w 1.5s ease-in-out infinite}", "Nepali speech to text: fine-tuning all of Cohere Transcribe 2 Nano gives a word error rate of 0.458 on FLEURS Nepali, against 0.920 for Whisper large-v3-turbo without tuning.")
     # morphology: a word coming apart
     a, wa = shape("neb", "नेपाली", 46)
@@ -117,11 +118,11 @@ def cards():
          "@keyframes l{0%,20%,95%,100%{transform:none}35%,80%{transform:translateX(-26px)}}@keyframes rr{0%,20%,95%,100%{transform:none}35%,80%{transform:translateX(26px)}}@keyframes pl{0%,28%,88%,100%{opacity:0}38%,80%{opacity:1}}.l{animation:l 5s ease-in-out infinite}.rr{animation:rr 5s ease-in-out infinite}.pl{animation:pl 5s infinite}")
     # crops: a leaf being looked at
     leaf = '<path d="M150 128C70 110 78 40 210 30C232 92 208 134 150 128Z" fill="#2f9e5b"/><path d="M96 126Q150 104 206 34M136 106l-24-22M160 88l-18-28M132 109l40 6M160 88l42 4" stroke="#bff3d2" stroke-width="2.4" fill="none"/>'
-    spots = "".join(f'<circle cx="{x}" cy="{y}" r="{q}" fill="#8a5a22"/>' for x, y, q in ((172, 66, 7), (186, 82, 5), (165, 82, 4)))
+    spots = "".join(f'<circle cx="{x}" cy="{y}" r="{q}" fill="#5e2f12"/>' for x, y, q in ((172, 66, 7), (186, 82, 5), (165, 82, 4)))
     art = leaf + spots + f'<rect class="fd" x="150" y="48" width="52" height="50" rx="5" fill="none" stroke="{GOLD}" stroke-width="3"/>' + put("mono", "What crop is this, and", 262, 62, 15, INK) + put("mono", "is it sick?", 262, 84, 15, INK) + f'<g class="pulse">' + put("mono", "looking", 262, 114, 15, GOLD) + "</g>"
     card("crops.svg", "Crop disease VLM", ["SmolVLM-256M, tuned on photos of Nepali", "crops. Small enough for modest hardware."], GOLD, art,
          "@keyframes fd{0%{transform:translate(-60px,20px) scale(1.5);opacity:0}25%,85%{transform:none;opacity:1}100%{opacity:0}}.fd{transform-box:fill-box;transform-origin:50% 50%;animation:fd 5s ease-out infinite}")
-    for f, label, c in (("b-hf.svg", "Hugging Face", GOLD), ("b-in.svg", "LinkedIn", CYAN)):
+    for f, label, c in (("b-hf.svg", "Hugging Face", GOLD), ("b-in.svg", "LinkedIn", BLUE)):
         _, w = shape("bold", label, 16)
         W = int(w + 56)
         svg(f, W, 42, label, "", f'<rect x="1" y="1" width="{W-2}" height="40" rx="20" fill="{BG}" stroke="{c}" stroke-width="1.5"/><circle class="pulse" cx="22" cy="21" r="4.5" fill="{c}"/>' + put("bold", label, 38, 26.5, 16, INK))
