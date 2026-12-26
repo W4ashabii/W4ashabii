@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import gaussian_filter, map_coordinates, zoom
 
-W, H, FPS, SECONDS = 1100, 550, 20, 16
+W, H, FPS, SECONDS = 1100, 550, 20, 15
 ROWS, COLS = 170, 540
 N = ROWS * COLS
 FRAMES = FPS * SECONDS
@@ -58,27 +58,120 @@ class Terrain:
         self.grid = self.p.reshape(ROWS, COLS, 3)
 
 
-def spread(mask, width, n, depth):
-    """n points inside a text mask, more of them on the edges"""
-    m = np.asarray(mask).astype(float) / 255
-    edge = np.clip(m - gaussian_filter(m, 3), 0, None)
-    w = (m * 0.35 + edge * 3.2).ravel()
-    i = rng.choice(w.size, n, p=w / w.sum())
-    y, x = np.divmod(i, m.shape[1])
-    k = width / m.shape[1]
-    return np.stack([(x + rng.random(n) - m.shape[1] / 2) * k, -(y + rng.random(n) - m.shape[0] / 2) * k, rng.uniform(-depth, depth, n)], 1)
+def ink(draw, w, h, n):
+    """n points on what draw() paints in a w x h box, centred on 0"""
+    k = 300
+    im = Image.new("L", (int(w * k), int(h * k)))
+    draw(ImageDraw.Draw(im), im.width, im.height)
+    m = np.asarray(im).astype(float).ravel()
+    y, x = np.divmod(rng.choice(m.size, n, p=m / m.sum()), im.width)
+    return np.stack([(x + rng.random(n)) / k - w / 2, h / 2 - (y + rng.random(n)) / k, rng.normal(0, .004, n)], 1)
 
 
-def words(lines, font, size, width):
+def frame_of(w, h, n):
+    """n points on the outline of a w x h box"""
+    u = rng.random(n) * 2 * (w + h)
+    x = np.select([u < w, u < w + h, u < 2 * w + h], [u, w, 2 * w + h - u], 0)
+    y = np.select([u < w, u < w + h, u < 2 * w + h], [0, u - w, h], 2 * (w + h) - u)
+    return np.stack([x - w / 2, h / 2 - y, np.zeros(n)], 1) + rng.normal(0, .003, (n, 3))
+
+
+def text(lines, font, size):
     f = ImageFont.truetype(font, size, layout_engine=ImageFont.Layout.RAQM)
-    boxes = [f.getbbox(l) for l in lines]
-    w, step = max(b[2] for b in boxes) + 40, int(size * 1.12)
-    im = Image.new("L", (w, step * len(lines) + size // 2))
-    d = ImageDraw.Draw(im)
-    for i, l in enumerate(lines):
-        d.text((20, i * step + size // 10), l, font=f, fill=255)
-    im = im.crop(im.getbbox())
-    return spread(im, width, N, 0.07)
+
+    def draw(d, w, h):
+        for i, l in enumerate(lines):
+            d.text((4, h * (i + .5) / len(lines)), l, font=f, fill=255, anchor="lm")
+    return draw
+
+
+def picture(d, w, h):
+    d.ellipse((w * .66, h * .14, w * .84, h * .14 + w * .18), fill=255)
+    d.polygon([(w * .04, h * .94), (w * .36, h * .28), (w * .56, h * .66), (w * .68, h * .48), (w * .96, h * .94)], fill=170)
+
+
+def table(d, w, h):
+    f = ImageFont.truetype(NE, 34, layout_engine=ImageFont.Layout.RAQM)
+    for i in range(4):
+        d.line((0, min(h - 3, h * i / 3), w, min(h - 3, h * i / 3)), fill=130, width=3)
+        d.line((min(w - 3, w * i / 3), 0, min(w - 3, w * i / 3), h), fill=130, width=3)
+    for i, c in enumerate(("वर्ष", "हिउँ", "वर्षा", "२०८१", "१२", "४५", "२०८२", "१८", "३९")):
+        d.text((w * (i % 3 + .5) / 3, h * (i // 3 + .5) / 3), c, font=f, fill=255, anchor="mm")
+
+
+def chart(d, w, h):
+    for i, v in enumerate((.35, .6, .45, .8, .95)):
+        d.rectangle((w * (i + .15) / 5, h * (1 - v), w * (i + .82) / 5, h), fill=255)
+
+
+class Document:
+    """A page is scanned; each part is found, lifted off and named on the right."""
+    # name, value, centre x and y on the page, width, height, colour, painter
+    PARTS = (
+        ("title", "हिमालको मौसम", 0, 1.06, 1.60, .26, "#3fe0e8", text(["हिमालको मौसम"], NE, 74)),
+        ("image", "mountain", .45, .56, .72, .56, "#ff5fa2", picture),
+        ("text", "3 lines", -.40, .56, .82, .56, "#9b7bff", text(["हिमाल पहाड", "नदी र ताल", "हिउँ र वर्षा"], NE, 42)),
+        ("table", "3 x 3", 0, -.16, 1.62, .58, "#ffc857", table),
+        ("chart", "5 bars", 0, -.88, 1.62, .54, "#5ee59a", chart),
+    )
+
+    def __init__(self):
+        k = len(self.PARTS)
+        nink, nbox, ncard, nlink, nbeam = 6200, 1500, 5200, 1100, 3600
+        rows = []  # position on the page, position on the card, part, kind, colour
+        for i, (name, value, x, y, w, h, col, draw) in enumerate(self.PARTS):
+            c = np.array([x, y, 0.0])
+            card = np.array([1.28, 1.02 - i * .51, 0.0])
+            rows.append((ink(draw, w, h, nink) + c, None, i, 0, col))
+            rows.append((frame_of(w + .07, h + .07, nbox) + c, None, i, 1, col))
+            label = lambda d, a, b, n=name, v=value: (d.text((26, b / 2), n, font=ImageFont.truetype(EN, 50), fill=255, anchor="lm"), d.text((a - 26, b / 2), v, font=ImageFont.truetype(MD if v.isascii() else NE, 42, layout_engine=ImageFont.Layout.RAQM), fill=170, anchor="rm"))
+            words = np.concatenate([ink(label, 1.75, .38, ncard - 1100), frame_of(1.75, .38, 1100)]) + card
+            start = np.concatenate([ink(draw, w, h, ncard)]) + c
+            rows.append((start, words, i, 2, col))
+            rows.append((np.tile(c + [w / 2 + .035, 0, 0], (nlink, 1)), np.tile(card - [.875, 0, 0], (nlink, 1)), i, 3, col))
+        rows.append((np.stack([rng.uniform(-1.02, 1.02, nbeam), rng.exponential(.05, nbeam) * (rng.random(nbeam) < .6), np.zeros(nbeam)], 1), None, k, 4, "#bffcff"))
+        used = sum(len(q[0]) for q in rows)
+        page = (N - used)
+        sheets = rng.choice([0, 0, 0, 1, 2], page)
+        outline = frame_of(1.92, 2.62, page)
+        outline[:, 2] -= sheets * .16
+        outline[:, :2] += sheets[:, None] * [-.09, .03]
+        rows.append((outline, None, k, 5, "#7f9bd8"))
+        self.a = np.concatenate([q[0] for q in rows])
+        self.b = np.concatenate([q[0] if q[1] is None else q[1] for q in rows])
+        self.part = np.concatenate([np.full(len(q[0]), q[2]) for q in rows])
+        self.kind = np.concatenate([np.full(len(q[0]), q[3]) for q in rows])
+        self.c = np.concatenate([np.tile(hexc(q[4]), (len(q[0]), 1)) for q in rows])
+        self.u = rng.random(N)
+        self.found = np.array([.35 + (1.31 - p[3]) / 2.62 * 2.0 for p in self.PARTS] + [0])[self.part]
+
+    def at(self, s, turn):
+        """s seconds into the scene"""
+        beam = 1.31 - 2.62 * np.clip((s - .35) / 2.0, 0, 1)
+        on = smooth((s - self.found) / .35)
+        lift = smooth((s - self.found) / .7)
+        fly = smooth(((s - self.found - .15) / 1.15 - .35 * self.u) / .65)
+        k = self.kind
+        p = self.a.copy()
+        p[:, 2] += np.where((k == 0) | (k == 1) | (k == 2), .16 * lift, 0)
+        p[k == 4, 1] += beam
+        yaw, pitch = .42 + .10 * np.sin(s * .8), .05
+        page = turn(p, yaw, pitch) + [-1.32, .10, 0]
+        card = turn(self.b, -.16 + .06 * np.sin(s * .8), .03) + [.28, .10, .15]
+        m = k == 2
+        f = fly[m][:, None]
+        out = page.copy()
+        out[m] = page[m] * (1 - f) + card[m] * f + np.sin(np.pi * f) * np.stack([0 * self.u[m], .25 * np.sin(self.u[m] * 40), .35 + .3 * np.cos(self.u[m] * 23)], 1)
+        m = k == 3
+        q = ((self.u[m] + s * .35) % 1)[:, None]
+        src = turn(self.a[m] + [0, 0, .16], yaw, pitch) + [-1.32, .10, 0]
+        ease = q * q * (3 - 2 * q)
+        out[m] = np.concatenate([src[:, :1] * (1 - q) + card[m][:, :1] * q, src[:, 1:2] * (1 - ease) + card[m][:, 1:2] * ease, src[:, 2:] * (1 - q) + card[m][:, 2:] * q], 1)
+        plain = hexc("#c9d8ff") * .75
+        c = plain * (1 - on[:, None]) + self.c * on[:, None] * 1.25
+        gain = np.select([k == 0, k == 1, k == 2, k == 3, k == 4], [1.0, 1.5 * on, 1.5 * np.clip(fly * 3, 0, 1) * (lift > 0), 1.3 * smooth((s - self.found - 1.0) / .5), 2.6 * smooth(s / .3) * (1 - smooth((s - 2.3) / .4))], 1.0)
+        near = np.exp(-((self.a[:, 1] - beam) / .07) ** 2) * (k == 0) * (s < 2.5)
+        return out * .87 + [0, .05, 0], c * gain[:, None] + near[:, None] * hexc("#bffcff") * 1.5
 
 
 def eye():
@@ -117,18 +210,8 @@ class Scene:
         mix = rng.permutation(N)
         p, c, k = eye()
         self.eye = (p[mix], c[mix], k[mix])
-        self.hi = words(["नमस्ते"], NE, 330, 4.0)
-        self.hi_c = ramp((self.hi[:, 0] + 2.0) / 4.0, [(0, "#ffd86b"), (.5, "#ff7a59"), (1, "#ff4fa0")])
-        self.me = words(["SIDDHANT", "BHATTARAI"], EN, 260, 4.5)
-        self.me_c = ramp((self.me[:, 0] + 2.25) / 4.5, [(0, "#3fe0e8"), (.5, "#8f7bff"), (1, "#ff5fa2")])
+        self.doc = Document()
         self.delay = rng.random(N)
-        blur = lambda p: np.argsort(p[:, 0] + rng.normal(0, .25, N))
-        for a, b in (("eye", "hi"), ("hi", "me")):
-            src = self.eye[0] if a == "eye" else self.hi
-            order = np.empty(N, int)
-            order[blur(src)] = blur(getattr(self, b))
-            setattr(self, b, getattr(self, b)[order])
-            setattr(self, b + "_c", getattr(self, b + "_c")[order])
         self.r1, self.r2 = rng.normal(0, 1, (N, 3)), rng.random(N) * 2 * np.pi
         self.bright = rng.lognormal(-.25, .6, N)
         self.stars = np.zeros((H, W, 3))
@@ -156,19 +239,17 @@ class Scene:
         sway = .30 * np.sin(t * 1.1)
         if k == 1:
             p, c, kind = self.eye
-            s = t - 5.0
+            s = t - 4.8
             look = np.array([.34 * np.sin(s * 2.3), .05 * np.sin(s * 3.1), 0])
             blink = 1 - .93 * np.exp(-((s - 1.9) / .13) ** 2)
             q = p + look * (1 - kind)[:, None]
             q = q * [1, blink, 1]
             q[:, 1] -= .25 * (1 - blink)
             return self.turn(q, sway * .7, .05), c * .95
-        if k == 2:
-            return self.turn(self.hi, sway, .06 * np.sin(t)), self.hi_c * (1.7 + 1.2 * np.exp(-((self.hi[:, 0] - (t - 8.8) * 2.6 + 2.0) / .16) ** 2))[:, None]
-        return self.turn(self.me, sway * .9, .05 * np.sin(t * 1.3)), self.me_c * (1.9 + 1.4 * np.exp(-((self.me[:, 0] - (t - 12.0) * 2.4 + 2.2) / .18) ** 2))[:, None]
+        return self.doc.at(t - 9.0, self.turn)
 
-    # when each change starts and ends: Everest, eye, namaste, name, Everest
-    CUTS = ((3.6, 5.3, 0, 1), (7.3, 8.8, 1, 2), (10.5, 12.0, 2, 3), (14.5, 16.0, 3, 0))
+    # when each change starts and ends: Everest, eye, document, Everest
+    CUTS = ((3.4, 5.0, 0, 1), (7.4, 9.0, 1, 2), (13.4, 15.0, 2, 0))
 
     def points(self, t):
         t = t % SECONDS
