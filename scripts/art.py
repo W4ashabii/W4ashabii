@@ -74,10 +74,9 @@ def svg(name, w, h, title, css, body, defs=""):
 
 def card(name, title, lines, color, art, css="", alt=""):
     W, H = 580, 250
-    cloth = "".join(f'<path d="M{x} 6l7 7-7 7-7-7z" fill="{(RED, GREEN, GOLD)[i % 3]}"/><path d="M{x} 10l3 3-3 3-3-3z" fill="{BG}"/>' for i, x in enumerate(range(24, W - 14, 14)))
-    b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="{BG}" stroke="{LINE}" stroke-width="1.6"/>', cloth,
+    b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="{BG}" stroke="{LINE}" stroke-width="1.6"/>',
          f'<rect class="run" x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="none" stroke="{color}" stroke-width="2" pathLength="100" stroke-dasharray="14 86"/>',
-         f'<clipPath id="a"><rect x="16" y="26" width="{W-32}" height="118" rx="6"/></clipPath><rect x="16" y="26" width="{W-32}" height="118" rx="6" fill="{PANEL}" stroke="{LINE}" stroke-opacity=".6"/><g clip-path="url(#a)">{art}</g>',
+         f'<clipPath id="a"><rect x="16" y="16" width="{W-32}" height="128" rx="6"/></clipPath><rect x="16" y="16" width="{W-32}" height="128" rx="6" fill="{PANEL}" stroke="{LINE}" stroke-opacity=".6"/><g clip-path="url(#a)">{art}</g>',
          put("bold", title, 24, 179, 23, color)]
     b += [put("mono", l, 24, 206 + i * 21, 15.5, DIM) for i, l in enumerate(lines)]
     svg(name, W, H, alt or f"{title}: {' '.join(lines)}", "@keyframes run{to{stroke-dashoffset:-100}}.run{animation:run 7s linear infinite}" + css, "".join(b))
@@ -108,8 +107,8 @@ def cards():
     card("speech.svg", "Nepali speech to text", ["Which parts of a speech model must be", "trained for Nepali? The encoder, too."], RED, art,
          "@keyframes w{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}.w{transform-box:fill-box;transform-origin:50% 50%;animation:w 1.5s ease-in-out infinite}", "Nepali speech to text: fine-tuning all of Cohere Transcribe 2 Nano gives a word error rate of 0.458 on FLEURS Nepali, against 0.920 for Whisper large-v3-turbo without tuning.")
     # morphology: a word coming apart
-    a, wa = shape("neb", "नेपाली", 46)
-    c, wc = shape("neb", "हरू", 46)
+    a, wa = shape("neb", "विद्यालय", 46)
+    c, wc = shape("neb", "मा", 46)
     x0 = 290 - (wa + wc) / 2
     art = (f'<g class="l"><rect x="{x0-10:.0f}" y="42" width="{wa+14:.0f}" height="70" rx="8" fill="{GREEN}" fill-opacity=".14"/><path transform="translate({x0:.0f} 94)" d="{a}" fill="{INK}"/></g>'
            f'<g class="rr"><rect x="{x0+wa-4:.0f}" y="42" width="{wc+14:.0f}" height="70" rx="8" fill="{GOLD}" fill-opacity=".16"/><path transform="translate({x0+wa:.0f} 94)" d="{c}" fill="{GOLD}"/></g>'
