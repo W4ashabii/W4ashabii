@@ -1,4 +1,4 @@
-"""Draws the hero and the project cards: python scripts/art.py (needs uharfbuzz and fonttools).
+"""Draws the project cards and the link buttons: python scripts/art.py (needs uharfbuzz and fonttools).
 
 GitHub plays CSS animation inside an SVG image but loads no fonts for it, so all big text and all
 Devanagari is drawn as shapes. Every animation reads --d (its delay) and --t (a preview offset).
@@ -72,89 +72,6 @@ def svg(name, w, h, title, css, body, defs=""):
         f"<title>{escape(title)}</title><style>{BASE}{css}{t}</style><defs>{defs}</defs>{body}</svg>\n")
 
 
-def ridge(seed, w, base, amp, step, top):
-    r, pts, x = random.Random(seed), [], -60.0
-    while x < w + 120:
-        peak = base - amp * (0.55 + 0.45 * r.random()) * (0.7 + 0.3 * math.sin(x / 170 + seed))
-        pts += [(x, base - amp * 0.12 * r.random()), (x + step * (0.4 + 0.2 * r.random()), peak)]
-        x += step
-    return pts, "M" + "L".join(f"{a:.0f} {b:.0f}" for a, b in pts) + f"L{w + 160} {top}L-80 {top}Z"
-
-
-def hero():
-    W, H = 1200, 600
-    r = random.Random(7)
-    css = """
-@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}.s{animation:tw 3s infinite}
-@keyframes au{0%,100%{transform:translateX(-60px) skewX(-8deg);opacity:.35}50%{transform:translateX(80px) skewX(10deg);opacity:.75}}.au{animation:au 11s ease-in-out infinite}
-@keyframes dr{from{transform:translateX(0)}to{transform:translateX(-24px)}}.dr{animation:dr 9s ease-in-out infinite alternate}
-@keyframes sn{from{transform:translate(0,-20px)}to{transform:translate(-50px,560px)}}.sn{animation:sn 9s linear infinite}
-@keyframes role{0%{opacity:0;transform:translateY(16px)}3%,22%{opacity:1;transform:none}25%,100%{opacity:0;transform:translateY(-16px)}}.role{opacity:0;animation:role 12s infinite}
-@keyframes scan{0%,4%{transform:translateY(0);opacity:0}7%{opacity:1}55%{transform:translateY(262px);opacity:1}59%,100%{transform:translateY(262px);opacity:0}}.scan{animation:scan 10s linear infinite}
-@keyframes bx{0%,6%{opacity:0}9%,90%{opacity:1}96%,100%{opacity:0}}.bx{animation:bx 10s infinite both}
-@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}.fl{animation:fl 6s ease-in-out infinite}
-@keyframes sheen{0%,60%{transform:translateX(-300px)}100%{transform:translateX(900px)}}.sheen{animation:sheen 6s ease-in-out infinite}
-@keyframes ty{from{transform:translateX(0)}to{transform:translateX(560px)}}.ty{animation:ty 1.5s steps(9) both}
-"""
-    defs = (
-        f'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#060a1a"/><stop offset=".55" stop-color="#10204a"/><stop offset="1" stop-color="#2a3f7d"/></linearGradient>'
-        f'<linearGradient id="nm" x1="0" x2="1"><stop stop-color="{CYAN}"/><stop offset=".55" stop-color="{VIOLET}"/><stop offset="1" stop-color="{PINK}"/></linearGradient>'
-        f'<linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{CYAN}" stop-opacity="0"/><stop offset="1" stop-color="{CYAN}" stop-opacity=".45"/></linearGradient>'
-        f'<linearGradient id="sh" x1="0" x2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-        '<filter id="bl" x="-30%" y="-80%" width="160%" height="300%"><feGaussianBlur stdDeviation="26"/></filter><clipPath id="win"><rect width="1200" height="600" rx="16"/></clipPath>'
-    )
-    b = ['<g clip-path="url(#win)"><rect width="1200" height="600" fill="url(#sky)"/>']
-    for i in range(70):
-        b.append(f'<circle class="s" style="--d:-{r.random()*3:.1f}s" cx="{r.randrange(1200)}" cy="{r.randrange(50, 380)}" r="{r.choice([.8, 1, 1.4])}" fill="#fff"/>')
-    b.append(f'<g filter="url(#bl)"><path class="au" d="M60 230Q330 70 620 190T1180 110V200Q900 220 640 280T60 320Z" fill="{GREEN}" opacity=".4"/><path class="au" style="--d:-5s" d="M200 170Q500 60 760 150T1240 80V150Q960 190 740 220T200 250Z" fill="{VIOLET}" opacity=".5"/></g>')
-    for seed, base, amp, step, col, snow in ((3, 560, 250, 210, "#24376e", True), (5, 590, 170, 160, "#152550", False), (9, 620, 110, 120, "#0a1430", False)):
-        pts, d = ridge(seed, W, base, amp, step, 640)
-        b.append(f'<g class="dr" style="animation-duration:{seed*3}s"><path d="{d}" fill="{col}"/>')
-        if snow:
-            for (ax, ay), (px, py), (cx, cy) in zip(pts[::2], pts[1::2], pts[2::2]):
-                if min(ay, cy) - py < 70:
-                    continue
-                f = 0.3
-                l, q = (px + (ax - px) * f, py + (ay - py) * f), (px + (cx - px) * f, py + (cy - py) * f)
-                m = [(l[0] + (q[0] - l[0]) * k, max(l[1], q[1]) - 14 + o) for k, o in ((.3, -6), (.5, 8), (.72, -6))]
-                b.append(f'<path d="M{px:.0f} {py:.0f}L{l[0]:.0f} {l[1]:.0f}' + "".join(f"L{x:.0f} {y:.0f}" for x, y in m) + f'L{q[0]:.0f} {q[1]:.0f}Z" fill="#dfeaff" opacity=".9"/>')
-        b.append("</g>")
-    for i in range(34):
-        b.append(f'<circle class="sn" style="--d:-{r.random()*9:.1f}s;animation-duration:{7+r.random()*6:.1f}s" cx="{r.randrange(1260)}" cy="40" r="{1+r.random()*1.6:.1f}" fill="#fff" opacity=".7"/>')
-    # browser bar
-    b.append(f'<rect width="1200" height="46" fill="#0a1126"/><path d="M0 46H1200" stroke="{LINE}"/>')
-    for x, c in ((26, "#ff5f57"), (48, "#febc2e"), (70, "#28c840")):
-        b.append(f'<circle cx="{x}" cy="23" r="6.5" fill="{c}"/>')
-    b.append(f'<rect x="330" y="10" width="540" height="26" rx="13" fill="#141f3f"/>' + put("mono", "github.com/W4ashabii", 600, 28, 13, DIM, "middle"))
-    # left: name and roles
-    b.append('<g class="in" style="--d:.1s">' + put("neb", "नमस्ते", 64, 152, 34, GOLD) + put("mono", "I'm", 160, 152, 24, INK) + "</g>")
-    for i, word in enumerate(("Siddhant", "Bhattarai")):
-        d, w = shape("bold", word, 74)
-        y = 236 + i * 78
-        b.append(f'<clipPath id="n{i}"><path transform="translate(60 {y})" d="{d}"/></clipPath><g class="in" style="--d:{.3 + i * .2}s"><path transform="translate(60 {y})" d="{d}" fill="url(#nm)"/>'
-                 f'<g clip-path="url(#n{i})"><rect class="sheen" style="--d:{1.5 + i * .15}s" x="0" y="{y - 70}" width="140" height="100" fill="url(#sh)"/></g></g>')
-    for i, (role, c) in enumerate((("teaching machines to read Nepali", CYAN), ("vision R&D at HimalayaAI", GREEN), ("OCR, vision-language models, speech", PINK), ("small models, honest benchmarks", GOLD))):
-        b.append(f'<g class="role" style="--d:{.9 + i * 3}s">' + put("mono", "> " + role, 64, 366, 20.5, c) + "</g>")
-    # right: a page being read
-    b.append('<g class="fl"><rect x="664" y="86" width="472" height="372" rx="14" fill="#091127" opacity=".93" stroke="#2c447a"/>')
-    b.append(f'<rect x="686" y="108" width="208" height="306" rx="5" fill="#f4eedd"/>')
-    words = [["नेपाल", "सरकार"], ["काठमाडौं"], ["नागरिकता", "प्रमाण"], ["मिति", "२०८२"], ["जिल्ला", "कास्की"]]
-    read = ["नेपाल सरकार", "काठमाडौं", "नागरिकता प्रमाण", "मिति २०८२", "जिल्ला कास्की"]
-    n = 0
-    for i, row in enumerate(words):
-        y, x = 150 + i * 54, 702
-        delay = 0.35 + i * 1.02
-        for w_ in row:
-            d, w = shape("neb", w_, 21)
-            b.append(f'<path transform="translate({x} {y})" d="{d}" fill="#29211a"/><rect class="bx" style="--d:{delay + .12 * n % .3:.2f}s" x="{x - 4}" y="{y - 23}" width="{w + 8:.0f}" height="33" rx="4" fill="{CYAN}" fill-opacity=".13" stroke="#0aa3b5" stroke-width="2"/>')
-            x += w + 16
-            n += 1
-        b.append(f'<g class="bx" style="--d:{delay + .35:.2f}s">' + put("mono", f"{i + 1}", 916, y, 13, "#4c659a") + put("ne", read[i], 940, y, 19, INK) + f'<path d="M1106 {y - 7}l5 5l9-11" fill="none" stroke="{GREEN}" stroke-width="2.6"/></g>')
-    b.append(f'<g class="scan"><rect x="686" y="78" width="208" height="52" fill="url(#bm)"/><rect x="680" y="128" width="220" height="3" rx="1.5" fill="{CYAN}"/></g>')
-    b.append(put("mono", "image", 790, 440, 13, DIM, "middle") + put("mono", "text", 1010, 440, 13, DIM, "middle") + "</g></g>")
-    svg("hero.svg", W, H, "Siddhant Bhattarai. Vision R&D at HimalayaAI. An animation of a Nepali document being read by OCR, in front of the Himalaya.", css, "".join(b), defs)
-
-
 def card(name, title, lines, color, art, css="", alt=""):
     W, H = 580, 250
     b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="{BG}" stroke="{LINE}"/>',
@@ -204,12 +121,11 @@ def cards():
     art = leaf + spots + f'<rect class="fd" x="150" y="48" width="52" height="50" rx="5" fill="none" stroke="{GOLD}" stroke-width="3"/>' + put("mono", "What crop is this, and", 262, 62, 15, INK) + put("mono", "is it sick?", 262, 84, 15, INK) + f'<g class="pulse">' + put("mono", "looking", 262, 114, 15, GOLD) + "</g>"
     card("crops.svg", "Crop disease VLM", ["SmolVLM-256M, tuned on photos of Nepali", "crops. Small enough for modest hardware."], GOLD, art,
          "@keyframes fd{0%{transform:translate(-60px,20px) scale(1.5);opacity:0}25%,85%{transform:none;opacity:1}100%{opacity:0}}.fd{transform-box:fill-box;transform-origin:50% 50%;animation:fd 5s ease-out infinite}")
-    for f, label, c in (("b-hf.svg", "Hugging Face", GOLD), ("b-in.svg", "LinkedIn", CYAN), ("b-hai.svg", "HimalayaAI", GREEN)):
+    for f, label, c in (("b-hf.svg", "Hugging Face", GOLD), ("b-in.svg", "LinkedIn", CYAN)):
         _, w = shape("bold", label, 16)
         W = int(w + 56)
         svg(f, W, 42, label, "", f'<rect x="1" y="1" width="{W-2}" height="40" rx="20" fill="{BG}" stroke="{c}" stroke-width="1.5"/><circle class="pulse" cx="22" cy="21" r="4.5" fill="{c}"/>' + put("bold", label, 38, 26.5, 16, INK))
 
 
 OUT.mkdir(exist_ok=True)
-hero()
 cards()
