@@ -23,12 +23,7 @@
   <a href="https://huggingface.co/W4ashabii/SmolVLM256M_CropDisease"><img src="assets/crops.svg" width="49%" alt="Crop disease vision-language model for Nepali crops"></a>
 </p>
 
-- **[HAL](https://github.com/HimalayaAI/agentic_harness):** an open-source AI research agent that runs on your own machine and checks its sources. Written in Rust.
-- **[himalaya-vlm-eval](https://github.com/HimalayaAI/himalaya-vlm-eval):** a benchmark harness and leaderboard API for vision-language and OCR models, with Nepali documents first.
-- **[QwenDB](https://github.com/HimalayaAI/QwenDB):** a small ACID SQL database in C that runs on a RISC-V CPU compiled into the weights of Qwen3.5-4B.
-- **[Nepali speech recognition](https://github.com/W4ashabii/transcribe2Nano-ablation):** which parts of Cohere Transcribe 2 Nano must be fine-tuned for Nepali. Training all of it gives a word error rate of 0.458 on FLEURS, against 0.920 for Whisper large-v3-turbo without tuning.
-- **[Nepali morpheme segmentation](https://huggingface.co/W4ashabii/Byt5_OOV_finetuned):** ByT5-small fine-tuned to split Nepali words into their smallest meaningful parts.
-- **[Crop disease model](https://huggingface.co/W4ashabii/SmolVLM256M_CropDisease):** SmolVLM-256M fine-tuned to name the crop and its disease from a photo.
+
 
 ## Activity
 
